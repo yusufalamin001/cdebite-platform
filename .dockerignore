@@ -1,0 +1,16 @@
+.git/
+.github/
+.venv/
+__pycache__/
+*.py[cod]
+*.log
+.env
+*.env
+secrets/
+terraform/
+*.auto.tfvars
+dbt_cdebite/target/
+dbt_cdebite/logs/
+dbt_cdebite/dbt_packages/
+dbt_cdebite/dbt_internal_packages/
+dbt_cdebite/.user.yml

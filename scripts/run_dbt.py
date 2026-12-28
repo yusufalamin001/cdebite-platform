@@ -27,7 +27,10 @@ def main() -> int:
     env["REDSHIFT_PASSWORD"] = creds["password"]
     env["DBT_PROFILES_DIR"] = str(ROOT / "dbt_cdebite")
 
-    cmd = ["dbt", *(sys.argv[1:] or ["build"])]
+    dbt_sibling = Path(sys.executable).with_name("dbt")
+    dbt_bin = str(dbt_sibling) if dbt_sibling.is_file() else "dbt"
+
+    cmd = [dbt_bin, *(sys.argv[1:] or ["build"])]
     return subprocess.call(cmd, cwd=ROOT / "dbt_cdebite", env=env)
 
 
