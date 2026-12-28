@@ -1,0 +1,335 @@
+version: 2
+
+sources:
+  - name: raw_data
+    database: "{{ env_var('REDSHIFT_DB', 'cdebite') }}"
+    schema: raw_data
+    description: "Unprocessed CDEBite raw layer loaded from S3 Parquet via Redshift COPY (named raw_data because RAW is a Redshift reserved word)."
+    tables:
+      - name: app_events
+        description: "Partitioned S3 clickstream events (77,490 rows). event_properties is serialized JSON text."
+        columns:
+          - name: event_id
+            description: "Primary key for the app event."
+          - name: session_id
+            description: "User browsing/checkout session identifier."
+          - name: user_id
+            description: "FK to users.user_id."
+          - name: order_id
+            description: "FK to orders.order_id when an order exists."
+          - name: restaurant_id
+            description: "FK to restaurants.restaurant_id."
+          - name: event_name
+            description: "Funnel step name (app_opened, restaurant_viewed, item_added, checkout_started, order_placed)."
+          - name: event_timestamp
+            description: "Client event timestamp (UTC)."
+          - name: ingested_at
+            description: "Pipeline ingestion timestamp (UTC); used with event_timestamp to measure late arrivals."
+          - name: promo_code
+            description: "Promo code associated with the event, if any."
+          - name: device_platform
+            description: "Client platform (e.g., iOS, Android, web)."
+          - name: app_version
+            description: "Client application version."
+          - name: city
+            description: "City where the event occurred."
+          - name: event_properties
+            description: "Raw JSON string payload containing cart_value and item_count."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (s3)."
+
+      - name: driver_gps_pings
+        description: "Partitioned S3 courier telemetry (80,073 rows; contains 832 duplicate ping_id network retries)."
+        columns:
+          - name: ping_id
+            description: "Telemetry ping identifier (duplicated in raw due to retries; deduplicated in stg_driver_gps_pings)."
+          - name: courier_id
+            description: "FK to couriers.courier_id."
+          - name: order_id
+            description: "FK to orders.order_id if assigned."
+          - name: ping_timestamp
+            description: "Device GPS capture timestamp (UTC)."
+          - name: received_at
+            description: "Server receipt timestamp (UTC); varies across duplicate retries."
+          - name: latitude
+            description: "Courier latitude."
+          - name: longitude
+            description: "Courier longitude."
+          - name: speed_kmh
+            description: "Reported speed in km/h."
+          - name: heading_deg
+            description: "Compass heading in degrees."
+          - name: accuracy_m
+            description: "GPS accuracy radius in meters."
+          - name: courier_status
+            description: "Courier status at ping time."
+          - name: battery_pct
+            description: "Device battery percentage."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (s3)."
+
+      - name: couriers
+        description: "Supabase Postgres couriers snapshot (150 rows)."
+        columns:
+          - name: courier_id
+            description: "Primary key."
+          - name: full_name
+            description: "Courier full name."
+          - name: phone_number
+            description: "Courier phone number."
+          - name: city
+            description: "Operating city in Portugal."
+          - name: vehicle_type
+            description: "bicycle, motorcycle, or scooter."
+          - name: created_at
+            description: "Record creation timestamp (UTC)."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (postgres)."
+
+      - name: order_items
+        description: "Supabase Postgres line items (38,754 rows). Note: item_category is not fixed per item_name."
+        columns:
+          - name: order_item_id
+            description: "Primary key."
+          - name: order_id
+            description: "FK to orders.order_id."
+          - name: item_name
+            description: "Ordered item name (do not use to infer item_category)."
+          - name: item_category
+            description: "Category recorded on the line item."
+          - name: quantity
+            description: "Units ordered."
+          - name: unit_price
+            description: "Unit price (EUR)."
+          - name: line_total
+            description: "Line total (EUR)."
+          - name: created_at
+            description: "Record creation timestamp (UTC)."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (postgres)."
+
+      - name: orders
+        description: "Supabase Postgres orders (15,500 rows; Oct 1-31, 2026). Contains casing/whitespace grime in promo_code (1,489 rows)."
+        columns:
+          - name: order_id
+            description: "Primary key."
+          - name: user_id
+            description: "FK to users.user_id."
+          - name: restaurant_id
+            description: "FK to restaurants.restaurant_id."
+          - name: delivery_latitude
+            description: "Drop-off latitude."
+          - name: delivery_longitude
+            description: "Drop-off longitude."
+          - name: courier_id
+            description: "FK to couriers.courier_id (nullable before assignment)."
+          - name: promo_code
+            description: "Raw promo code applied (mixed case/whitespace)."
+          - name: order_status
+            description: "placed, preparing, picked_up, delivered, or cancelled."
+          - name: subtotal_amount
+            description: "Basket subtotal (EUR)."
+          - name: delivery_fee
+            description: "Customer delivery fee (EUR)."
+          - name: discount_amount
+            description: "Promo discount amount (EUR)."
+          - name: total_amount
+            description: "Net order total charged (EUR)."
+          - name: placed_at
+            description: "Order placed timestamp (UTC)."
+          - name: preparing_at
+            description: "Restaurant preparation start timestamp (UTC)."
+          - name: picked_up_at
+            description: "Courier pickup timestamp (UTC)."
+          - name: delivered_at
+            description: "Delivery completion timestamp (UTC)."
+          - name: cancelled_at
+            description: "Cancellation timestamp (UTC)."
+          - name: updated_at
+            description: "Last update timestamp (UTC)."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (postgres)."
+
+      - name: payments
+        description: "Supabase Postgres payment attempts including retries (17,327 rows for 15,500 orders)."
+        columns:
+          - name: payment_id
+            description: "Primary key."
+          - name: order_id
+            description: "FK to orders.order_id."
+          - name: payment_method
+            description: "card, wallet, bank_transfer, or cash_on_delivery."
+          - name: payment_status
+            description: "succeeded or failed."
+          - name: amount
+            description: "Payment attempt amount (EUR)."
+          - name: currency
+            description: "ISO currency code (EUR)."
+          - name: provider_txn_ref
+            description: "External payment provider reference."
+          - name: attempt_number
+            description: "Sequential attempt counter per order."
+          - name: created_at
+            description: "Attempt timestamp (UTC)."
+          - name: updated_at
+            description: "Last update timestamp (UTC)."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (postgres)."
+
+      - name: restaurants
+        description: "Supabase Postgres restaurants (120 rows). #1/#2 suffixes are sequential differentiators, not brands or outlets."
+        columns:
+          - name: restaurant_id
+            description: "Primary key (independent entity)."
+          - name: restaurant_name
+            description: "Restaurant display name."
+          - name: cuisine_type
+            description: "Cuisine category."
+          - name: city
+            description: "Operating city in Portugal."
+          - name: street_address
+            description: "Restaurant street address."
+          - name: latitude
+            description: "Restaurant latitude."
+          - name: longitude
+            description: "Restaurant longitude."
+          - name: avg_prep_time_mins
+            description: "Expected average prep time in minutes."
+          - name: is_active
+            description: "Whether the restaurant is active."
+          - name: created_at
+            description: "Creation timestamp (UTC)."
+          - name: updated_at
+            description: "Last update timestamp (UTC)."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (postgres)."
+
+      - name: users
+        description: "Supabase Postgres customer accounts (2,000 rows)."
+        columns:
+          - name: user_id
+            description: "Primary key."
+          - name: full_name
+            description: "Customer full name."
+          - name: email
+            description: "Customer email (lowercased/trimmed in staging)."
+          - name: phone_number
+            description: "Customer phone number."
+          - name: city
+            description: "Customer city."
+          - name: signup_at
+            description: "Signup timestamp (UTC)."
+          - name: account_status
+            description: "Account status."
+          - name: updated_at
+            description: "Last update timestamp (UTC)."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (postgres)."
+
+      - name: courier_shifts_incentives
+        description: "Google Sheet stored as VARCHAR (3,472 rows). Timestamps are UTC, some with single-digit hours."
+        columns:
+          - name: shift_id
+            description: "Primary key."
+          - name: courier_id
+            description: "FK to couriers.courier_id."
+          - name: city
+            description: "Shift city."
+          - name: vehicle_type
+            description: "Courier vehicle for the shift."
+          - name: shift_start_ts
+            description: "Raw UTC shift start string (YYYY-MM-DD H:MM:SS)."
+          - name: shift_end_ts
+            description: "Raw UTC shift end string (YYYY-MM-DD H:MM:SS)."
+          - name: base_hourly_rate
+            description: "Raw hourly base rate string (EUR/hour)."
+          - name: peak_bonus_per_order
+            description: "Raw peak-hour bonus string (EUR/order)."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (sheets)."
+
+      - name: marketing_campaigns_promos
+        description: "Google Sheet stored as VARCHAR (5 rows). Includes lowercase promo codes (save20, vip25)."
+        columns:
+          - name: campaign_promo_id
+            description: "Primary key."
+          - name: campaign_name
+            description: "Campaign name."
+          - name: promo_code
+            description: "Raw promo code string."
+          - name: discount_type
+            description: "percentage or fixed_amount."
+          - name: discount_value
+            description: "Raw discount value string (% points or EUR)."
+          - name: min_order_subtotal
+            description: "Raw minimum subtotal string (EUR)."
+          - name: start_date
+            description: "Campaign start date string (YYYY-MM-DD)."
+          - name: end_date
+            description: "Campaign end date string (YYYY-MM-DD)."
+          - name: target_city
+            description: "Target city or ALL."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (sheets)."
+
+      - name: restaurant_commission_contracts
+        description: "Google Sheet stored as VARCHAR (240 rows; 2 SCD2 effective windows per restaurant)."
+        columns:
+          - name: contract_id
+            description: "Primary key."
+          - name: restaurant_id
+            description: "FK to restaurants.restaurant_id."
+          - name: restaurant_name
+            description: "Restaurant name on contract."
+          - name: commission_pct
+            description: "Raw commission rate string in whole percentage points (e.g., 17.5 = 17.5%)."
+          - name: onboarding_fee
+            description: "Raw onboarding fee string (EUR)."
+          - name: effective_from
+            description: "Inclusive effective start date (YYYY-MM-DD, UTC)."
+          - name: effective_to
+            description: "Inclusive effective end date (YYYY-MM-DD, UTC; 2099-12-31 for open window)."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (sheets)."
+
+      - name: support_refunds_disputes
+        description: "Google Sheet stored as VARCHAR (662 rows). 220 order_id values have a leading '#' and uppercase UUIDs."
+        columns:
+          - name: ticket_id
+            description: "Primary key."
+          - name: order_id
+            description: "Raw order_id string (cleaned in staging by stripping leading '#' and lowercasing)."
+          - name: reason
+            description: "Dispute/refund reason."
+          - name: refund_amount
+            description: "Raw refund amount string (EUR)."
+          - name: status
+            description: "approved or pending."
+          - name: created_at
+            description: "Raw UTC ticket timestamp string (YYYY-MM-DD H:MM, no seconds)."
+          - name: _loaded_at
+            description: "Extractor UTC load timestamp."
+          - name: _source
+            description: "Source tag (sheets)."
