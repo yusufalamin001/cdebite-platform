@@ -1,0 +1,29 @@
+name: 'cdebite_analytics'
+version: '1.0.0'
+config-version: 2
+
+profile: 'cdebite_redshift'
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  incremental_lookback_days: 3
+  late_delivery_threshold_mins: 60
+
+models:
+  cdebite_analytics:
+    staging:
+      +schema: staging
+      +materialized: view
+    intermediate:
+      +schema: intermediate
+      +materialized: view
+    marts:
+      +schema: marts
+      +materialized: table

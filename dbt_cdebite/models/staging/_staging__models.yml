@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: stg_users
+    description: "Trimmed user accounts with lowercased emails."
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+      - name: email
+        tests: [not_null]
+
+  - name: stg_restaurants
+    description: "Cleaned restaurants; each restaurant_id is treated as an independent entity."
+    columns:
+      - name: restaurant_id
+        tests: [unique, not_null]
+
+  - name: stg_couriers
+    description: "Cleaned couriers with standardized lowercase vehicle_type."
+    columns:
+      - name: courier_id
+        tests: [unique, not_null]
+
+  - name: stg_orders
+    description: "Cleaned orders with uppercased promo_code, grime flag, and Europe/Lisbon placed_at."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: had_promo_code_grime
+        description: "True when raw promo_code differed from UPPER(TRIM(promo_code))."
+
+  - name: stg_order_items
+    description: "Line items keeping item_category raw (never inferred from item_name)."
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+
+  - name: stg_payments
+    description: "Payment attempts normalized to lowercase statuses/methods and uppercase currency."
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+
+  - name: stg_app_events
+    description: "Clickstream events with safely parsed JSON cart_value/item_count and Lisbon timestamps."
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+
+  - name: stg_driver_gps_pings
+    description: "Deduplicated GPS pings keeping the earliest received_at per ping_id."
+    columns:
+      - name: ping_id
+        tests: [unique, not_null]
+
+  - name: stg_courier_shifts_incentives
+    description: "Typed courier shifts parsed from UTC strings into timestamps and DECIMAL rates."
+    columns:
+      - name: shift_id
+        tests: [unique, not_null]
+
+  - name: stg_marketing_campaigns_promos
+    description: "Typed marketing promo rules with uppercased promo_code."
+    columns:
+      - name: campaign_promo_id
+        tests: [unique, not_null]
+      - name: promo_code
+        tests: [unique, not_null]
+
+  - name: stg_restaurant_commission_contracts
+    description: "Typed SCD2 commission contracts (commission_pct stored as whole percentage points)."
+    columns:
+      - name: contract_id
+        tests: [unique, not_null]
+
+  - name: stg_support_refunds_disputes
+    description: "Typed support tickets with '#' stripped and order_id lowercased."
+    columns:
+      - name: ticket_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests: [not_null]
+      - name: had_order_id_grime
+        description: "True when raw order_id required normalization to match orders.order_id."

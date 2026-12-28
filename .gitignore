@@ -5,3 +5,9 @@
 .venv/
 secrets/
 __pycache__
+dbt_cdebite/target/
+dbt_cdebite/logs/
+dbt_cdebite/dbt_packages/
+dbt_cdebite/dbt_internal_packages/
+dbt_cdebite/.user.yml
+*.log

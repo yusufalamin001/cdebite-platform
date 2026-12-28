@@ -1,0 +1,126 @@
+version: 2
+
+models:
+  - name: dim_users
+    description: "Cleaned customer dimension (1 row per user_id)."
+    columns:
+      - name: user_id
+        tests: [unique, not_null]
+      - name: email
+        tests: [not_null]
+
+  - name: dim_restaurants
+    description: "Independent restaurant entities (#1/#2 suffixes are sequential identifiers, not brand or outlet rollups)."
+    columns:
+      - name: restaurant_id
+        tests: [unique, not_null]
+
+  - name: dim_couriers
+    description: "Courier dimension with normalized lowercase vehicle_type."
+    columns:
+      - name: courier_id
+        tests: [unique, not_null]
+
+  - name: dim_campaigns
+    description: "Marketing promo campaign dimension with uppercased promo_code."
+    columns:
+      - name: campaign_promo_id
+        tests: [unique, not_null]
+      - name: promo_code
+        tests: [unique, not_null]
+
+  - name: fct_orders
+    description: "One row per order. Late delivery uses approved 60-min assumption from placed_at to delivered_at. Realized revenue/costs apply to delivered orders; approved refunds always subtract."
+    columns:
+      - name: order_id
+        tests: [unique, not_null]
+      - name: user_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_users')
+                field: user_id
+      - name: restaurant_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_restaurants')
+                field: restaurant_id
+      - name: order_status
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['placed', 'preparing', 'picked_up', 'delivered', 'cancelled']
+
+  - name: fct_order_items
+    description: "Line-item fact keeping item_category raw from source (never inferred from item_name)."
+    columns:
+      - name: order_item_id
+        tests: [unique, not_null]
+      - name: order_id
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+
+  - name: fct_payments
+    description: "Payment attempt audit trail including retries (attempt_number > 1)."
+    columns:
+      - name: payment_id
+        tests: [unique, not_null]
+      - name: payment_status
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['succeeded', 'failed']
+
+  - name: fct_app_events
+    description: "Incremental event fact (delete+insert with 3-day lookback for late-arriving partitions)."
+    columns:
+      - name: event_id
+        tests: [unique, not_null]
+
+  - name: fct_driver_gps_pings
+    description: "Incremental, deduplicated GPS ping fact (retry duplicates removed in stg_driver_gps_pings)."
+    columns:
+      - name: ping_id
+        tests: [unique, not_null]
+
+  - name: mart_promo_performance
+    description: "Promo effectiveness: repeat vs one-time users, discount spend, and net contribution margin."
+    columns:
+      - name: promo_code
+        tests: [unique, not_null]
+
+  - name: mart_funnel_conversion
+    description: "Session-level app-to-order funnel conversion grouped by city, device_platform, and promo usage."
+    columns:
+      - name: city
+        tests: [not_null]
+      - name: device_platform
+        tests: [not_null]
+      - name: used_promo
+        tests: [not_null]
+
+  - name: mart_delivery_sla_summary
+    description: "Delivery SLA, cancellation, prep/transit durations, and shift-match gaps by city, cuisine, vehicle, and Europe/Lisbon hour. Uses the 60-min late-delivery assumption."
+    columns:
+      - name: city
+        tests: [not_null]
+      - name: cuisine_type
+        tests: [not_null]
+      - name: vehicle_type
+        tests: [not_null]
+
+  - name: mart_data_reconciliation
+    description: "Audit summary tracking data grime cleaned and remaining reconciliation gaps."
+    columns:
+      - name: check_name
+        tests: [unique, not_null]
+      - name: metric_value
+        tests: [not_null]
