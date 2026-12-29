@@ -80,7 +80,7 @@ models:
                 values: ['succeeded', 'failed']
 
   - name: fct_app_events
-    description: "Incremental event fact (delete+insert with 3-day lookback for late-arriving partitions)."
+    description: "Incremental event fact (delete+insert with 3-day lookback on ingestion time, so late-arriving events are included)."
     columns:
       - name: event_id
         tests: [unique, not_null]
