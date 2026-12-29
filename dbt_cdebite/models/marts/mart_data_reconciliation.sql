@@ -34,6 +34,12 @@ fct_orders as (
 
 ),
 
+order_payments as (
+
+    select * from {{ ref('int_payments_by_order') }}
+
+),
+
 final as (
 
     select
@@ -106,6 +112,35 @@ final as (
         'Orders where total_amount != subtotal + delivery_fee - discount'
     from orders
     where total_amount != subtotal_amount + delivery_fee - discount_amount
+
+    union all
+
+    select
+        'delivered_orders_payment_mismatch',
+        count(*),
+        'Delivered orders where settled payments do not equal total_amount'
+    from fct_orders
+    where order_status = 'delivered'
+      and abs(coalesce(settled_amount, 0) - total_amount) > 0.01
+
+    union all
+
+    select
+        'cancelled_orders_charged_not_refunded',
+        count(*),
+        'Cancelled orders where approved refunds do not cover the settled amount'
+    from fct_orders
+    where order_status = 'cancelled'
+      and coalesce(settled_amount, 0) - approved_refund_amount > 0.01
+
+    union all
+
+    select
+        'orders_with_multiple_successful_payments',
+        count(*),
+        'Possible double charges'
+    from order_payments
+    where succeeded_payment_count > 1
 
 )
 

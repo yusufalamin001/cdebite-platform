@@ -6,7 +6,7 @@ A containerised ELT platform for CDEBite, a food delivery company operating in L
 
 - Late deliveries in Porto run 4.87 percentage points above Lisbon. Transit time is the same in every city, so the gap comes from kitchen preparation time.
 - The `VIP25` promotion has the highest order volume of the five promotions analysed and still loses money (-€1,244.01).
-- Financial reconciliation across 15,500 orders found no orphan refunds, no order-total mismatches and no unmatched commission contracts.
+- Reconciliation across 15,500 orders found no delivered-order payment mismatches, unrefunded cancelled charges, double charges, orphan refunds, order-total mismatches or unmatched commission contracts.
 
 The full findings are in [Business findings](#business-findings).
 
@@ -108,7 +108,7 @@ dbt builds three layers on top of the loaded `raw_data` schema: **staging** (12 
 | `mart_funnel_conversion` | How do sessions turn into orders on each platform? |
 | `mart_data_reconciliation` | Can the financial numbers be trusted? |
 
-**Tests:** 80 of 80 dbt tests passed in the scheduled containerised run (alongside 29 of 29 models built; `dbt docs generate` compiles all 109 nodes). The reconciliation mart checks orders against refunds, order-total arithmetic and commission contracts.
+**Tests:** 80 of 80 dbt tests passed in the scheduled containerised run (alongside 29 of 29 models built; `dbt docs generate` compiles all 109 nodes). The reconciliation mart checks orders against payments, refunds, order-total arithmetic and commission contracts.
 
 ## Business findings
 
@@ -151,6 +151,7 @@ Conversion is almost 100% in this dataset, so the funnel is more useful for expo
 ### Data quality and reconciliation (`mart_data_reconciliation`)
 
 - 15,500 orders reconciled with 0 orphan refunds, 0 order-total mismatches and 0 unmatched commission contracts.
+- Payment checks: 0 delivered orders where settled payments differ from the order total, 0 cancelled orders with unrefunded charges and 0 orders with more than one successful payment.
 - **Known gap:** 12,216 courier-assigned orders have no matching courier shift record. `estimated_courier_cost` is therefore a partial estimate and should not be read as total courier spend.
 
 ### Recommendations
