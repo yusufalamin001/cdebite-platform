@@ -1,0 +1,219 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 840" width="1240" height="840" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="a" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#94A3B8"/></marker><marker id="av" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7B42BC"/></marker></defs>
+<rect width="1240" height="840" fill="#F8FAFC"/>
+<text x="48" y="46" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="bold" fill="#0F172A" text-anchor="start">CDEBite data platform</text>
+<text x="48" y="70" font-family="Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#475569" text-anchor="start">Daily ELT on AWS (eu-central-1): extract to S3, COPY into Redshift Serverless, transform and test with dbt, orchestrated by Airflow</text>
+<rect x="600" y="28" width="12" height="12" rx="3" fill="#64748B" stroke="#64748B" stroke-width="0"/>
+<text x="618" y="38.5" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">Source</text>
+<rect x="674" y="28" width="12" height="12" rx="3" fill="#017CEE" stroke="#017CEE" stroke-width="0"/>
+<text x="692" y="38.5" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">Airflow task</text>
+<rect x="784" y="28" width="12" height="12" rx="3" fill="#3F8624" stroke="#3F8624" stroke-width="0"/>
+<text x="802" y="38.5" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">S3 raw lake</text>
+<rect x="888" y="28" width="12" height="12" rx="3" fill="#8C4FFF" stroke="#8C4FFF" stroke-width="0"/>
+<text x="906" y="38.5" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">Redshift</text>
+<rect x="976" y="28" width="12" height="12" rx="3" fill="#FF694B" stroke="#FF694B" stroke-width="0"/>
+<text x="994" y="38.5" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">dbt models</text>
+<rect x="1076" y="28" width="12" height="12" rx="3" fill="#7B42BC" stroke="#7B42BC" stroke-width="0"/>
+<text x="1094" y="38.5" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">IaC and delivery</text>
+<rect x="30" y="96" width="1180" height="128" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<circle cx="52" cy="120" r="4.5" fill="#017CEE"/>
+<text x="64" y="124" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#64748B" text-anchor="start" letter-spacing="1.2">ORCHESTRATION</text>
+<text x="214" y="124" font-family="Helvetica, Arial, sans-serif" font-size="12" font-weight="normal" fill="#64748B" text-anchor="start">Apache Airflow 2.10.5 in Docker Compose (LocalExecutor), DAG cdebite_elt_pipeline, @daily</text>
+<rect x="50" y="144" width="150" height="44" rx="10" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="50" y="142" width="150" height="44" rx="10" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="50" y="140" width="150" height="44" rx="10" fill="#EAF4FF" stroke="#9CCBFA" stroke-width="1.2"/>
+<circle cx="68" cy="162.0" r="10" fill="#017CEE"/>
+<text x="68" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="84" y="166.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="bold" fill="#0B3A66" text-anchor="start">extract_s3</text>
+<rect x="208" y="144" width="150" height="44" rx="10" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="208" y="142" width="150" height="44" rx="10" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="208" y="140" width="150" height="44" rx="10" fill="#EAF4FF" stroke="#9CCBFA" stroke-width="1.2"/>
+<circle cx="226" cy="162.0" r="10" fill="#017CEE"/>
+<text x="226" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="242" y="166.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="bold" fill="#0B3A66" text-anchor="start">extract_postgres</text>
+<rect x="366" y="144" width="150" height="44" rx="10" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="366" y="142" width="150" height="44" rx="10" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="366" y="140" width="150" height="44" rx="10" fill="#EAF4FF" stroke="#9CCBFA" stroke-width="1.2"/>
+<circle cx="384" cy="162.0" r="10" fill="#017CEE"/>
+<text x="384" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="400" y="166.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="bold" fill="#0B3A66" text-anchor="start">extract_sheets</text>
+<path d="M518,162.0 L538,162.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="538" y="144" width="140" height="44" rx="10" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="538" y="142" width="140" height="44" rx="10" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="538" y="140" width="140" height="44" rx="10" fill="#EAF4FF" stroke="#9CCBFA" stroke-width="1.2"/>
+<circle cx="556" cy="162.0" r="10" fill="#017CEE"/>
+<text x="556" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="572" y="166.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="bold" fill="#0B3A66" text-anchor="start">load_redshift</text>
+<path d="M680,162.0 L700,162.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="700" y="144" width="90" height="44" rx="10" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="700" y="142" width="90" height="44" rx="10" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="700" y="140" width="90" height="44" rx="10" fill="#EAF4FF" stroke="#9CCBFA" stroke-width="1.2"/>
+<circle cx="718" cy="162.0" r="10" fill="#017CEE"/>
+<text x="718" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="734" y="166.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="bold" fill="#0B3A66" text-anchor="start">dbt_run</text>
+<path d="M792,162.0 L812,162.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="812" y="144" width="100" height="44" rx="10" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="812" y="142" width="100" height="44" rx="10" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="812" y="140" width="100" height="44" rx="10" fill="#EAF4FF" stroke="#9CCBFA" stroke-width="1.2"/>
+<circle cx="830" cy="162.0" r="10" fill="#017CEE"/>
+<text x="830" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="846" y="166.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="bold" fill="#0B3A66" text-anchor="start">dbt_test</text>
+<path d="M914,162.0 L934,162.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="934" y="144" width="170" height="44" rx="10" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="934" y="142" width="170" height="44" rx="10" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="934" y="140" width="170" height="44" rx="10" fill="#EAF4FF" stroke="#9CCBFA" stroke-width="1.2"/>
+<circle cx="952" cy="162.0" r="10" fill="#017CEE"/>
+<text x="952" y="166.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="968" y="166.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="bold" fill="#0B3A66" text-anchor="start">dbt_docs_generate</text>
+<text x="50" y="212" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#64748B" text-anchor="start">Extract tasks run in parallel. Every task: 2 retries with exponential backoff, 20 minute timeout, alert to Slack or Discord on failure.</text>
+<rect x="30" y="244" width="1180" height="390" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<circle cx="52" cy="268" r="4.5" fill="#3F8624"/>
+<text x="64" y="272" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#64748B" text-anchor="start" letter-spacing="1.2">DATA FLOW</text>
+<rect x="48" y="286" width="220" height="96" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="48" y="284" width="220" height="96" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="48" y="282" width="220" height="96" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="62" y="296" width="30" height="30" rx="8" fill="#64748B" stroke="#64748B" stroke-width="0"/>
+<g transform="translate(62,296)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="15" cy="10" rx="9" ry="3"/><path d="M6 10 L9 23 Q15 27 21 23 L24 10"/></g>
+<text x="102" y="316" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">S3 events bucket</text>
+<text x="62" y="348" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">course account, eu-central-1</text>
+<text x="62" y="364" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">App_Events, Driver_gps_pings</text>
+<rect x="48" y="400" width="220" height="96" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="48" y="398" width="220" height="96" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="48" y="396" width="220" height="96" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="62" y="410" width="30" height="30" rx="8" fill="#64748B" stroke="#64748B" stroke-width="0"/>
+<g transform="translate(62,410)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="15" cy="9" rx="9" ry="3"/><path d="M6 9 V21 A9 3 0 0 0 24 21 V9"/><path d="M6 15 A9 3 0 0 0 24 15"/></g>
+<text x="102" y="430" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">PostgreSQL (Supabase)</text>
+<text x="62" y="462" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">6 tables</text>
+<text x="62" y="478" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">credentials read from SSM</text>
+<rect x="48" y="514" width="220" height="96" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="48" y="512" width="220" height="96" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="48" y="510" width="220" height="96" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="62" y="524" width="30" height="30" rx="8" fill="#64748B" stroke="#64748B" stroke-width="0"/>
+<g transform="translate(62,524)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="6" width="16" height="18" rx="2"/><path d="M7 12 H23 M7 18 H23 M15 12 V24"/></g>
+<text x="102" y="544" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">Google Sheets</text>
+<text x="62" y="576" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">4 static sheets</text>
+<text x="62" y="592" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">read with a service account</text>
+<rect x="320" y="375.0" width="190" height="146" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="320" y="373.0" width="190" height="146" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="320" y="371.0" width="190" height="146" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="334" y="385.0" width="30" height="30" rx="8" fill="#3F8624" stroke="#3F8624" stroke-width="0"/>
+<g transform="translate(334,385.0)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="15" cy="10" rx="9" ry="3"/><path d="M6 10 L9 23 Q15 27 21 23 L24 10"/></g>
+<text x="374" y="405.0" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">S3 raw lake</text>
+<text x="334" y="437.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">in your AWS account</text>
+<text x="334" y="453.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">Parquet, dt= partitions</text>
+<text x="334" y="469.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">versioned, not public</text>
+<text x="334" y="485.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">adds _loaded_at, _source</text>
+<text x="334" y="501.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">raw stays raw</text>
+<circle cx="490" cy="395.0" r="10" fill="#017CEE"/>
+<text x="490" y="399.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">1</text>
+<path d="M270,330.0 C296,330.0 292,407.0 318,407.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M270,444.0 C296,444.0 292,444.0 318,444.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M270,558.0 C296,558.0 292,481.0 318,481.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="635" y="282" width="555" height="328" rx="14" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="635" y="280" width="555" height="328" rx="14" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="635" y="278" width="555" height="328" rx="14" fill="#F6F1FF" stroke="#C9B2FF" stroke-width="1.4"/>
+<rect x="660" y="294" width="30" height="30" rx="8" fill="#8C4FFF" stroke="#8C4FFF" stroke-width="0"/>
+<g transform="translate(660,294)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="15" cy="9" rx="9" ry="3"/><path d="M6 9 V21 A9 3 0 0 0 24 21 V9"/><path d="M6 15 A9 3 0 0 0 24 15"/></g>
+<text x="700" y="314" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">Amazon Redshift Serverless</text>
+<text x="700" y="330" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">database cdebite, base 4 RPU, max 8, weekly usage limit</text>
+<rect x="660" y="383.0" width="151" height="130" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="660" y="381.0" width="151" height="130" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="660" y="379.0" width="151" height="130" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="674" y="393.0" width="30" height="30" rx="8" fill="#8C4FFF" stroke="#8C4FFF" stroke-width="0"/>
+<g transform="translate(674,393.0)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="15" cy="9" rx="9" ry="3"/><path d="M6 9 V21 A9 3 0 0 0 24 21 V9"/><path d="M6 15 A9 3 0 0 0 24 15"/></g>
+<text x="714" y="413.0" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">raw_data</text>
+<text x="674" y="445.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">schema raw_data</text>
+<text x="674" y="461.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">tables from idempotent</text>
+<text x="674" y="477.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">DDL, filled by COPY</text>
+<text x="674" y="493.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">one load per run</text>
+<circle cx="791" cy="403.0" r="10" fill="#017CEE"/>
+<text x="791" y="407.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">2</text>
+<rect x="837" y="383.0" width="151" height="130" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="837" y="381.0" width="151" height="130" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="837" y="379.0" width="151" height="130" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="851" y="393.0" width="30" height="30" rx="8" fill="#FF694B" stroke="#FF694B" stroke-width="0"/>
+<g transform="translate(851,393.0)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 8 H23 L17 16 V23 L13 21 V16 Z"/></g>
+<text x="891" y="413.0" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">staging</text>
+<text x="851" y="445.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">clean, cast, dedupe</text>
+<text x="851" y="461.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">fix promo codes</text>
+<text x="851" y="477.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">fix order IDs</text>
+<text x="851" y="493.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">drop duplicate pings</text>
+<circle cx="968" cy="403.0" r="10" fill="#017CEE"/>
+<text x="968" y="407.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<rect x="1014" y="383.0" width="151" height="130" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="1014" y="381.0" width="151" height="130" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="1014" y="379.0" width="151" height="130" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="1028" y="393.0" width="30" height="30" rx="8" fill="#FF694B" stroke="#FF694B" stroke-width="0"/>
+<g transform="translate(1028,393.0)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="17" width="4" height="7"/><rect x="13" y="12" width="4" height="12"/><rect x="18" y="7" width="4" height="17"/></g>
+<text x="1068" y="413.0" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">marts</text>
+<text x="1028" y="445.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">delivery SLA</text>
+<text x="1028" y="461.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">promo performance</text>
+<text x="1028" y="477.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">funnel conversion</text>
+<text x="1028" y="493.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">reconciliation</text>
+<circle cx="1145" cy="403.0" r="10" fill="#017CEE"/>
+<text x="1145" y="407.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">3</text>
+<path d="M512,444.0 L657,444.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="529.0" y="412.0" width="112" height="20" rx="10" fill="#FFFFFF" stroke="#8C4FFF" stroke-width="1"/>
+<text x="585.0" y="426.0" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#8C4FFF" text-anchor="middle">COPY via IAM role</text>
+<path d="M813,444.0 L834,444.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M990,444.0 L1011,444.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<rect x="660" y="542" width="250" height="38" rx="10" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="660" y="540" width="250" height="38" rx="10" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="660" y="538" width="250" height="38" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<circle cx="678" cy="557.0" r="10" fill="#017CEE"/>
+<text x="678" y="561.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="694" y="561.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">dbt_test</text>
+<text x="898" y="561.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="end">109 tests passing</text>
+<rect x="926" y="542" width="214" height="38" rx="10" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="926" y="540" width="214" height="38" rx="10" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="926" y="538" width="214" height="38" rx="10" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<circle cx="944" cy="557.0" r="10" fill="#017CEE"/>
+<text x="944" y="561.0" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="960" y="561.5" font-family="Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" font-weight="bold" fill="#0F172A" text-anchor="start">dbt_docs_generate</text>
+<rect x="30" y="654" width="1180" height="166" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<circle cx="52" cy="678" r="4.5" fill="#7B42BC"/>
+<text x="64" y="682" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="bold" fill="#64748B" text-anchor="start" letter-spacing="1.2">DELIVERY AND INFRASTRUCTURE</text>
+<rect x="48" y="696" width="260" height="114" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="48" y="694" width="260" height="114" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="48" y="692" width="260" height="114" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="62" y="706" width="30" height="30" rx="8" fill="#DD344C" stroke="#DD344C" stroke-width="0"/>
+<g transform="translate(62,706)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 L24 8.5 V15 C24 21 20 24 15 26 C10 24 6 21 6 15 V8.5 Z"/><path d="M11 15 L14 18 L19 12"/></g>
+<text x="102" y="726" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">Security</text>
+<text x="62" y="758" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">Admin password: Secrets Manager</text>
+<text x="62" y="774" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">Source credentials: SSM</text>
+<text x="62" y="790" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">Read-only IAM role, single-IP rule</text>
+<rect x="340" y="696" width="420" height="114" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="340" y="694" width="420" height="114" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="340" y="692" width="420" height="114" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="354" y="706" width="30" height="30" rx="8" fill="#7B42BC" stroke="#7B42BC" stroke-width="0"/>
+<g transform="translate(354,706)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="16" width="7" height="7" fill="#FFFFFF"/><rect x="16" y="16" width="7" height="7" fill="#FFFFFF"/><rect x="16" y="7" width="7" height="7" fill="#FFFFFF"/></g>
+<text x="394" y="726" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">Terraform</text>
+<text x="354" y="758" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">raw bucket, Redshift namespace and workgroup,</text>
+<text x="354" y="774" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">IAM role, security group, Secrets Manager</text>
+<text x="354" y="790" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">remote state in a separate S3 bucket</text>
+<rect x="792" y="696" width="190" height="114" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="792" y="694" width="190" height="114" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="792" y="692" width="190" height="114" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="806" y="706" width="30" height="30" rx="8" fill="#24292F" stroke="#24292F" stroke-width="0"/>
+<g transform="translate(806,706)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="9" r="2.6"/><circle cx="10" cy="22" r="2.6"/><circle cx="21" cy="13" r="2.6"/><path d="M10 11.6 V19.4 M10 17 C10 13 21 18 21 15.6"/></g>
+<text x="846" y="726" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">GitHub Actions</text>
+<text x="806" y="758" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">ci.yml on pull requests</text>
+<text x="806" y="774" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">cd.yml on merge to main</text>
+<text x="806" y="790" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">builds the image</text>
+<rect x="1010" y="696" width="180" height="114" rx="12" fill="#0F172A" fill-opacity="0.04"/>
+<rect x="1010" y="694" width="180" height="114" rx="12" fill="#0F172A" fill-opacity="0.06"/>
+<rect x="1010" y="692" width="180" height="114" rx="12" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+<rect x="1024" y="706" width="30" height="30" rx="8" fill="#2496ED" stroke="#2496ED" stroke-width="0"/>
+<g transform="translate(1024,706)" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="13" width="5" height="5"/><rect x="12.5" y="13" width="5" height="5"/><rect x="19" y="13" width="5" height="5"/><rect x="12.5" y="7" width="5" height="5"/><path d="M5 21 H25"/></g>
+<text x="1064" y="726" font-family="Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#0F172A" text-anchor="start">Docker Hub</text>
+<text x="1024" y="758" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">cdebite-platform image</text>
+<text x="1024" y="774" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">latest + commit SHA</text>
+<text x="1024" y="790" font-family="Helvetica, Arial, sans-serif" font-size="11.5" font-weight="normal" fill="#475569" text-anchor="start">pulled to run the stack</text>
+<path d="M984,749.0 L1008,749.0" fill="none" stroke="#94A3B8" stroke-width="2" marker-end="url(#a)"/>
+<path d="M415,690 L415,520.0" fill="none" stroke="#7B42BC" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#av)"/>
+<path d="M720,690 L720,609" fill="none" stroke="#7B42BC" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#av)"/>
+<rect x="373.0" y="620" width="84" height="20" rx="10" fill="#FFFFFF" stroke="#7B42BC" stroke-width="1"/>
+<text x="415" y="634" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7B42BC" text-anchor="middle">provisions</text>
+<rect x="678.0" y="620" width="84" height="20" rx="10" fill="#FFFFFF" stroke="#7B42BC" stroke-width="1"/>
+<text x="720" y="634" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="normal" fill="#7B42BC" text-anchor="middle">provisions</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiZjk3YmE2Yi0zMzg1LTRjYzMtYmRjYS1kMDliYjhlOGRlYWYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaLN3li/NTdCxeqR8BT0+qTUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxYTZmYWI0Yi1mNDNhLTQ4NDQtOWI5Ny1lMDlhZjIzZTE5ODFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoPU995wj+Cv/0VGVJ0s7QzwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggWb20D+pKdH02DQqb7SK0dAygcRNYU88IVlm+N7/7YK+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaLcSktnPdaqGIKC4S4s4N7cAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIN2J0SaNVq7/l89UH3+NWxLHPqtG8c8Y9vQ2G0SsG2mTZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GXEmZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmJmOTdiYTZiLTMzODUtNGNjMy1iZGNhLWQwOWJiOGU4ZGVhZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmFkOGJlZjFlLTY5NWYtNDNjZS1hNzFjLWYzNWU2MGNmMzVhYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCBZvbQP6kp0fTYNCpvtIrR0DKBxE1hTzwhWWb43v/tgr6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggRAQ7YJvRXWuY6Jr59cwcKm3KudxkzyKLEFhV4T8jLWCiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggpi+Y5bdBL+jngy7arYuAgR0rD8QAUwkR3rZ2RZKdAvx0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQEHcMXcF+zZ673t662fS6MRrK9fenNOqaA9/dwA7NuhZUQUMS8lu5tRmE5YR5kJIX7jJq3zcCV5Ys3Lht2EtTek=</c2pa:manifest></metadata></svg>
