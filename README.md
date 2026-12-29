@@ -34,7 +34,7 @@ The editable source is [`docs/architecture.svg`](docs/architecture.svg). The num
 1. **Extract.** Three Airflow tasks run in parallel, one per source. `extract_s3` reads the event files (`App_Events`, `Driver_gps_pings`) from the source bucket. `extract_postgres` reads the six Supabase tables using credentials fetched from AWS SSM. `extract_sheets` reads the four Google Sheets through a service account.
 2. **Raw lake.** Each extractor writes Parquet to the raw S3 bucket through one shared writer, which adds `_loaded_at` and `_source` columns. Raw data is stored as received. Cleaning happens later, in dbt.
 3. **Load.** `load_redshift` creates the schema and tables if they do not exist, then runs `COPY` from S3 into the `raw_data` schema, using an IAM role attached to the Redshift namespace.
-4. **Transform and test.** `dbt_run` builds the staging models and then the marts. `dbt_test` runs the data tests. `dbt_docs_generate` publishes model documentation.
+4. **Transform and test.** `dbt_run` builds the staging, intermediate and mart models. `dbt_test` runs the data tests. `dbt_docs_generate` publishes model documentation.
 5. **Failure handling.** Every task retries twice with exponential backoff and has a 20 minute timeout. A failure after the retries triggers `on_failure_callback`, which posts to a Slack or Discord webhook.
 
 | Task | Runs after | Partition behaviour |
@@ -88,7 +88,7 @@ Ingestion was the most contested decision. We evaluated several managed and libr
 
 ## Data model and quality
 
-dbt builds two layers on top of the loaded `raw_data` schema.
+dbt builds three layers on top of the loaded `raw_data` schema: **staging** (12 views), **intermediate** (4 views) and **marts** (13 models: 4 dimension tables, 5 fact tables including 2 incremental models, and 4 business marts).
 
 **Staging** cleans each source table. In this dataset it:
 
@@ -96,6 +96,8 @@ dbt builds two layers on top of the loaded `raw_data` schema.
 - removed 832 duplicate GPS pings
 - repaired 220 malformed order IDs across 662 support refund tickets
 - tracked 1,827 payment retry attempts instead of counting them as separate payments
+
+**Intermediate** joins payments, refunds, commission contract rates and courier shift costs onto orders (4 views) before the marts aggregate them.
 
 **Marts** answer the four business questions:
 
@@ -106,7 +108,7 @@ dbt builds two layers on top of the loaded `raw_data` schema.
 | `mart_funnel_conversion` | How do sessions turn into orders on each platform? |
 | `mart_data_reconciliation` | Can the financial numbers be trusted? |
 
-**Tests:** 109 of 109 dbt tests passed before the pipeline was containerised. The reconciliation mart checks orders against refunds, order-total arithmetic and commission contracts.
+**Tests:** 80 of 80 dbt tests passed in the scheduled containerised run (alongside 29 of 29 models built; `dbt docs generate` compiles all 109 nodes). The reconciliation mart checks orders against refunds, order-total arithmetic and commission contracts.
 
 ## Business findings
 
@@ -185,8 +187,9 @@ cdebite-platform/
 │   └── cdebite_pipeline.py    # cdebite_elt_pipeline DAG
 ├── dbt_cdebite/               # dbt project: models, tests, profiles
 ├── docs/
-│   ├── architecture.png       # Diagram used in this README
-│   └── architecture.svg       # Editable source of the diagram
+│   ├── airflow-dag-success.png  # Scheduled Airflow run screenshot
+│   ├── architecture.png         # Diagram used in this README
+│   └── architecture.svg         # Editable source of the diagram
 ├── extract/                   # S3, Postgres and Google Sheets extractors
 ├── load/
 │   └── redshift.py            # Idempotent DDL and S3 Parquet COPY loader
@@ -270,7 +273,7 @@ Open `http://localhost:8080`, sign in with the admin credentials from `.env`, un
 
 `cd.yml` runs on pushes and merges to `main` (and on manual dispatch). It builds the image with Buildx, using the GitHub Actions layer cache, and pushes `latest` and the commit SHA to Docker Hub.
 
-Image: `YOUR_DOCKERHUB_USER/cdebite-platform`. Required repository secrets: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. Gitleaks uses the built-in `GITHUB_TOKEN`, so it needs no extra secret.
+Image: `alamin10/cdebite-platform`. Required repository secrets: `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. Gitleaks uses the built-in `GITHUB_TOKEN`, so it needs no extra secret.
 
 Terraform is applied by hand on purpose. A pipeline that changes the AWS account would need stored cloud credentials and an approval step, which was out of scope. CI therefore stops at formatting and validation.
 
@@ -296,4 +299,8 @@ Terraform is applied by hand on purpose. A pipeline that changes the AWS account
 
 ## Project status
 
-The pipeline works end to end. `cdebite_elt_pipeline` runs from extraction through the Redshift load and the dbt models and tests (109 of 109 passing), with the stack started through Docker Compose at `http://localhost:8080`. The Airflow image builds cleanly and `docker compose config --quiet` passes. CI checks Python, the Compose file, the Dockerfile, Terraform formatting and validity, the workflow files and the git history for secrets on every pull request.
+The pipeline runs end to end unattended. The scheduled run `scheduled__2026-12-28T00:00:00+00:00` extracted and loaded 235,793 rows across all 12 tables in 10m 21s (`00:00:02`–`00:10:23 UTC`), built 29 of 29 dbt models, passed 80 of 80 dbt tests (109 compiled nodes in `dbt docs generate`), and completed all 7 tasks with Airflow running under Docker Compose at `http://localhost:8080`. The Airflow image builds cleanly and `docker compose config --quiet` passes. CI checks Python, the Compose file, the Dockerfile, Terraform formatting and validity, the workflow files and the git history for secrets on every pull request.
+
+![Scheduled Airflow run](docs/airflow-dag-success.png)
+
+*Unattended scheduled run `scheduled__2026-12-28T00:00:00+00:00` in Airflow 2.10.5 — all 7 tasks succeeded (`extract_sheets`, `extract_s3`, `extract_postgres`, `load_redshift`, `dbt_run`, `dbt_test`, `dbt_docs_generate`).*
