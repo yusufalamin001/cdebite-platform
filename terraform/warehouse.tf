@@ -53,7 +53,7 @@ resource "aws_redshiftserverless_workgroup" "main" {
   publicly_accessible = true
 }
 
-# Spending cap: stops compute if usage passes the weekly limit
+# Usage tracking: records a breach of the weekly limit but does not stop compute
 resource "aws_redshiftserverless_usage_limit" "compute" {
   resource_arn  = aws_redshiftserverless_workgroup.main.arn
   usage_type    = "serverless-compute"

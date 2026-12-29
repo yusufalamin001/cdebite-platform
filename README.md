@@ -73,7 +73,7 @@ Ingestion was the most contested decision. We evaluated several managed and libr
 
 | Area | Choice | Alternatives | Trade-off accepted |
 | :--- | :--- | :--- | :--- |
-| **Warehouse** | Redshift Serverless, base 4 RPU, max 8 RPU, weekly usage limit of 40 RPU-hours | Provisioned Redshift, Databricks | The workload is small and bursty, so serverless avoids node sizing and bills only while queries run. It stays in the same AWS account and Terraform code. The usage limit deactivates compute when reached, so a heavy week could stop queries. At steady, heavy load provisioned would be cheaper |
+| **Warehouse** | Redshift Serverless, base 4 RPU, max 8 RPU, weekly usage limit of 40 RPU-hours | Provisioned Redshift, Databricks | The workload is small and bursty, so serverless avoids node sizing and bills only while queries run. It stays in the same AWS account and Terraform code. The usage limit only logs a breach, so queries are never cut off, but spend is not capped. At steady, heavy load provisioned would be cheaper |
 | **Raw layer** | Parquet in S3, stored as received, with `_loaded_at` and `_source` added | Cleaning during extraction | Raw data keeps its duplicates and inconsistent formatting, but every cleaning step is visible in dbt and can be rerun. The bucket holds personal data, so public access is blocked and access is limited to named roles |
 | **Loading** | One `load_redshift` task running `COPY` through an IAM role | One load task per source | The three loads cannot run in parallel. In return, the idempotent DDL (`CREATE SCHEMA/TABLE IF NOT EXISTS`) never runs concurrently, which avoids Redshift catalog lock errors |
 | **Orchestration** | Airflow 2.10.5 with `LocalExecutor` and a Postgres metadata database | CeleryExecutor, a managed Airflow service | It runs on one machine with no Redis or Celery workers, which fits the memory available. It does not scale horizontally. A production deployment would use a managed or Kubernetes-based Airflow |
@@ -171,7 +171,7 @@ Terraform provisions everything except the state bucket, which has to exist befo
 | IAM role for Redshift | Trusted by Redshift and Redshift Serverless. Read-only access to the raw bucket |
 | Redshift Serverless namespace and workgroup | Warehouse (database `cdebite`). Admin password managed in Secrets Manager |
 | Security group | Port 5439, allowed only from `allowed_ip_cidr` |
-| Usage limit | Weekly compute cap that deactivates the workgroup when exceeded |
+| Usage limit | Weekly compute threshold that logs a breach without stopping the workgroup |
 
 Every resource is tagged through the provider's `default_tags` with `Project`, `Environment`, `Owner` and `ManagedBy`, so costs can be grouped once the tags are activated in AWS Billing.
 
