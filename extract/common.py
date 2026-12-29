@@ -11,6 +11,24 @@ import pyarrow.parquet as pq
 
 DEFAULT_REGION = "eu-central-1"
 
+MONEY = pa.decimal128(10, 2)
+COORD = pa.decimal128(9, 6)
+
+COLUMN_TYPES = {
+    **dict.fromkeys(["subtotal_amount", "delivery_fee", "discount_amount",
+                     "total_amount", "amount", "unit_price", "line_total"], MONEY),
+    **dict.fromkeys(["latitude", "longitude",
+                     "delivery_latitude", "delivery_longitude"], COORD),
+    **dict.fromkeys(["quantity", "attempt_number", "avg_prep_time_mins"], pa.int64()),
+}
+
+
+def enforce_types(table: pa.Table) -> pa.Table:
+    """Cast known columns to fixed types so Parquet always matches the DDL."""
+    for i, name in enumerate(table.column_names):
+        if name in COLUMN_TYPES:
+            table = table.set_column(i, name, table[name].cast(COLUMN_TYPES[name]))
+    return table
 
 def make_aws_session(
     prefix: str,

@@ -4,11 +4,12 @@ import json
 import os
 from datetime import datetime, timezone
 
+import pyarrow as pa
 import pandas as pd
 import psycopg2
 from psycopg2 import sql
 
-from extract.common import get_raw_bucket, source_session, target_session, write_raw
+from extract.common import enforce_types, get_raw_bucket, source_session, target_session, write_raw
 
 DEFAULT_SSM_PARAM = "/production/supabase/database/credentials"
 DEFAULT_PG_SCHEMA = "cde_capstone_project"
@@ -101,8 +102,9 @@ def extract_postgres(
                 rows = cur.fetchall()
 
             df = pd.DataFrame(rows, columns=columns)
+            data = enforce_types(pa.Table.from_pandas(df, preserve_index=False))
             uri = write_raw(
-                df,
+                data,
                 source="postgres",
                 entity=table,
                 partition=partition,
