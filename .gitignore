@@ -11,3 +11,4 @@ dbt_cdebite/dbt_packages/
 dbt_cdebite/dbt_internal_packages/
 dbt_cdebite/.user.yml
 *.log
+*.auto.tfvars
