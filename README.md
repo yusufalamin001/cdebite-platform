@@ -4,7 +4,7 @@ A containerised ELT platform for CDEBite, a food delivery company operating in L
 
 **Results at a glance**
 
-- Late deliveries in Porto run 4.87 percentage points above Lisbon. Transit time is the same in every city, so the gap comes from kitchen preparation time.
+- Late deliveries in Porto run 4.87 percentage points above Lisbon. Transit time is nearly the same in every city, so the gap arises before pickup.
 - The `VIP25` promotion has the highest order volume of the five promotions analysed and still loses money (-€1,244.01).
 - Reconciliation across 15,500 orders found no delivered-order payment mismatches, unrefunded cancelled charges, double charges, orphan refunds, order-total mismatches or unmatched commission contracts.
 
@@ -32,7 +32,7 @@ The editable source is [`docs/architecture.svg`](docs/architecture.svg). The num
 ## How data flows
 
 1. **Extract.** Three Airflow tasks run in parallel, one per source. `extract_s3` reads the event files (`App_Events`, `Driver_gps_pings`) from the source bucket. `extract_postgres` reads the six Supabase tables using credentials fetched from AWS SSM. `extract_sheets` reads the four Google Sheets through a service account.
-2. **Raw lake.** Each extractor writes Parquet to the raw S3 bucket through one shared writer, which adds `_loaded_at` and `_source` columns. Raw data is stored as received. Cleaning happens later, in dbt.
+2. **Raw lake.** Each extractor writes Parquet to the raw S3 bucket through one shared writer, which adds `_loaded_at` and `_source` columns. Raw values are not cleaned at this stage, though Postgres money, coordinate and count columns are cast to fixed types so they match the warehouse tables. Cleaning happens later, in dbt.
 3. **Load.** `load_redshift` creates the schema and tables if they do not exist, then runs `COPY` from S3 into the `raw_data` schema, using an IAM role attached to the Redshift namespace.
 4. **Transform and test.** `dbt_run` builds the staging, intermediate and mart models. `dbt_test` runs the data tests. `dbt_docs_generate` publishes model documentation.
 5. **Failure handling.** Every task retries twice with exponential backoff and has a 20 minute timeout. A failure after the retries triggers `on_failure_callback`, which posts to a Slack or Discord webhook.
@@ -83,7 +83,7 @@ Ingestion was the most contested decision. We evaluated several managed and libr
 | **Region** | `eu-central-1`, matching the source data | Other regions | The AWS organisation's region guardrail (a service control policy) originally allowed only three other regions, so `eu-central-1` was added to its allow list in the management account |
 | **Secrets** | Redshift admin password managed by Redshift in Secrets Manager. `.env` and `secrets/google-sa.json` are git-ignored and docker-ignored. The Google key is mounted read-only | Password in a variable | No password appears in code, variables or Terraform state, and Gitleaks scans the full git history in CI. Local runs still use static IAM user keys, which a production setup would replace with roles or SSO |
 | **Encryption** | S3 default encryption (SSE-S3) | Explicit encryption resource or a KMS key | Data is encrypted at rest, but the setting is not managed in code and a change made by hand would not be detected |
-| **Idempotency** | Partitions keyed by the Airflow logical date (`{{ ds }}`), one active run at a time | Timestamp-based keys | Reruns overwrite the same partition. `extract_s3` deliberately ignores the date to catch late data |
+| **Idempotency** | Partitions keyed by the Airflow logical date (`{{ ds }}`), one active run at a time | Timestamp-based keys | Reruns overwrite the same partition. `extract_s3` deliberately ignores the date to catch late data, and the incremental models filter on arrival time with a 3-day lookback |
 | **Access control** | The Redshift role can read only the raw bucket: `s3:ListBucket` and `s3:GetBucketLocation` on the bucket, `s3:GetObject` on its objects | Broader S3 permissions | `UNLOAD` or any write back to S3 would need a new statement |
 
 ## Data model and quality
@@ -103,7 +103,7 @@ dbt builds three layers on top of the loaded `raw_data` schema: **staging** (12 
 
 | Mart | Question it answers |
 | :--- | :--- |
-| `mart_delivery_sla_summary` | Where and why are deliveries late? |
+| `mart_delivery_sla_summary` | Where, and at which stage, are deliveries late? |
 | `mart_promo_performance` | Which promotions make or lose money? |
 | `mart_funnel_conversion` | How do sessions turn into orders on each platform? |
 | `mart_data_reconciliation` | Can the financial numbers be trusted? |
@@ -114,16 +114,16 @@ dbt builds three layers on top of the loaded `raw_data` schema: **staging** (12 
 
 ### Delivery SLA (`mart_delivery_sla_summary`)
 
-A delivery counts as late when it takes more than 60 minutes from placement to delivery. Average transit time is almost identical in all four cities (25.0 to 25.2 minutes), so kitchen preparation time explains the difference.
+A delivery counts as late when it takes more than 60 minutes from placement to delivery. Average transit time is almost identical in all four cities (25.0 to 25.2 minutes), so the difference arises before pickup. The preparing-to-pickup stage covers both cooking and waiting for a courier, and the data cannot separate them.
 
-| City | Late rate | Avg. prep time | Avg. transit time |
+| City | Late rate | Avg. preparing-to-pickup | Avg. transit time |
 | :--- | :---: | :---: | :---: |
 | Porto | 17.76% | 19.0 min | 25.2 min |
 | Coimbra | 16.01% | 17.4 min | 25.1 min |
 | Braga | 15.94% | 17.5 min | 25.0 min |
 | Lisbon | 12.89% | 16.3 min | 25.2 min |
 
-Porto's late rate is 4.87 percentage points above Lisbon's, and its preparation time is 2.7 minutes longer.
+Porto's late rate is 4.87 percentage points above Lisbon's, and its preparing-to-pickup time is 2.7 minutes longer.
 
 ### Promotion profitability (`mart_promo_performance`)
 
@@ -156,7 +156,7 @@ Conversion is almost 100% in this dataset, so the funnel is more useful for expo
 
 ### Recommendations
 
-1. **Focus on kitchen throughput in Porto, then Coimbra and Braga.** Transit time is already uniform, so reducing preparation time toward Lisbon's 16.3 minutes has the biggest effect on late deliveries.
+1. **Investigate the preparing-to-pickup stage in Porto, then Coimbra and Braga.** Record when couriers arrive at the restaurant, so kitchen delay can be separated from courier delay before choosing a fix.
 2. **Restructure or retire `VIP25`.** Reduce the discount depth, add a minimum basket, or replace it with a structure closer to `WEEKEND5` or `SAVE20`.
 3. **Close the courier shift coverage gap.** Fix the shift-to-order matching upstream, and until then label `estimated_courier_cost` as partial in reports.
 4. **Fix data hygiene at the source.** Enforce consistent promo-code casing and valid order IDs, deduplicate GPS telemetry at ingestion, and find out why five orders have no `app_open` event.
@@ -287,6 +287,7 @@ Terraform is applied by hand on purpose. A pipeline that changes the AWS account
 - `LocalExecutor` runs on one machine and does not scale horizontally.
 - The warehouse is reachable from the internet, restricted to a single IP address.
 - Local runs use long-lived IAM user keys.
+- Postgres and Sheets extracts are current-state snapshots, so rerunning a past date writes today's data into that partition.
 - CI does not yet run `dbt parse` or any tests, and the image is only built after merge (in `cd.yml`), not on pull requests.
 
 **Roadmap**
