@@ -2,7 +2,6 @@ FROM apache/airflow:2.10.5-python3.12
 
 USER root
 # hadolint ignore=DL3008
-RUN apt-get update && apt-get install -y --no-install-recommends ...
 RUN apt-get update \
     && apt-get install -y --no-install-recommends gcc libpq-dev \
     && rm -rf /var/lib/apt/lists/* \
