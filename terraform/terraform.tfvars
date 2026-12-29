@@ -1,2 +1,2 @@
-environment     = "production"
-region          = "eu-central-1"
+environment = "production"
+region      = "eu-central-1"
