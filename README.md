@@ -5,7 +5,7 @@ A containerised ELT platform for CDEBite, a food delivery company operating in L
 **Results at a glance**
 
 - Late deliveries in Porto run 4.87 percentage points above Lisbon. Transit time is nearly the same in every city, so the gap arises before pickup.
-- The `VIP25` promotion has the highest order volume of the five promotions analysed and still loses money (-€1,244.01).
+- Orders with a promo code earn about €8.45 to €9.41 each before courier cost, against €13.88 without one. Courier cost data is too incomplete to say whether any promotion loses money.
 - Reconciliation across 15,500 orders found no delivered-order payment mismatches, unrefunded cancelled charges, double charges, orphan refunds, order-total mismatches or unmatched commission contracts.
 
 The full findings are in [Business findings](#business-findings).
@@ -104,7 +104,7 @@ dbt builds three layers on top of the loaded `raw_data` schema: **staging** (12 
 | Mart | Question it answers |
 | :--- | :--- |
 | `mart_delivery_sla_summary` | Where, and at which stage, are deliveries late? |
-| `mart_promo_performance` | Which promotions make or lose money? |
+| `mart_promo_performance` | How does margin compare across promotions? |
 | `mart_funnel_conversion` | How do sessions turn into orders on each platform? |
 | `mart_data_reconciliation` | Can the financial numbers be trusted? |
 
@@ -127,15 +127,16 @@ Porto's late rate is 4.87 percentage points above Lisbon's, and its preparing-to
 
 ### Promotion profitability (`mart_promo_performance`)
 
-| Promo code | Orders | Net contribution margin | Avg. margin per order |
+| Promo code | Orders | Margin before courier cost | Avg. per order |
 | :--- | :---: | :---: | :---: |
-| WEEKEND5 | 878 | +€1,394.04 | +€1.59 |
-| SAVE20 | 855 | +€1,302.15 | +€1.52 |
-| LUNCH10 | 849 | +€507.11 | +€0.60 |
-| WELCOME15 | 806 | +€446.23 | +€0.55 |
-| VIP25 | 895 | **-€1,244.01** | **-€1.39** |
+| SAVE20 | 855 | €8,042.91 | €9.41 |
+| WELCOME15 | 806 | €7,374.82 | €9.15 |
+| LUNCH10 | 849 | €7,415.91 | €8.73 |
+| WEEKEND5 | 878 | €7,458.34 | €8.49 |
+| VIP25 | 895 | €7,565.91 | €8.45 |
+| No promo | 11,217 | €155,695.65 | €13.88 |
 
-`VIP25` has the highest volume of the five and still loses money, while `WEEKEND5` and `SAVE20` are clearly profitable at similar volumes.
+Margin here is commission plus delivery fee, minus discounts and approved refunds. Courier cost is left out because only 2,355 of 11,402 delivered orders match a shift, and those carry an average of about €54 to €61 each, since a shift's whole base pay is split across the few orders matched to it. `net_contribution_margin` includes that partial cost, so it should not be used to rank promotions or to call one loss-making.
 
 ### Funnel conversion (`mart_funnel_conversion`)
 
@@ -157,7 +158,7 @@ Conversion is almost 100% in this dataset, so the funnel is more useful for expo
 ### Recommendations
 
 1. **Investigate the preparing-to-pickup stage in Porto, then Coimbra and Braga.** Record when couriers arrive at the restaurant, so kitchen delay can be separated from courier delay before choosing a fix.
-2. **Restructure or retire `VIP25`.** Reduce the discount depth, add a minimum basket, or replace it with a structure closer to `WEEKEND5` or `SAVE20`.
+2. **Do not retire a promotion on current data.** Every promo earns less per order than no promo, but a controlled test is needed to show whether promos add orders that would not have happened otherwise.
 3. **Close the courier shift coverage gap.** Fix the shift-to-order matching upstream, and until then label `estimated_courier_cost` as partial in reports.
 4. **Fix data hygiene at the source.** Enforce consistent promo-code casing and valid order IDs, deduplicate GPS telemetry at ingestion, and find out why five orders have no `app_open` event.
 5. **Add anomaly alerts once history builds up.** With several weeks of data in Redshift, alert on late-delivery rates, promo margins and unmatched shift counts.
