@@ -8,11 +8,11 @@ with source_pings as (
 
     select * from {{ ref('stg_driver_gps_pings') }}
     {% if is_incremental() %}
-    where ping_timestamp_utc >= dateadd(
+    where received_at_utc >= dateadd(
         day,
         -{{ var('incremental_lookback_days', 3) }},
         (
-            select coalesce(max(ping_timestamp_utc), cast('1900-01-01' as timestamp))
+            select coalesce(max(received_at_utc), cast('1900-01-01' as timestamp))
             from {{ this }}
         )
     )

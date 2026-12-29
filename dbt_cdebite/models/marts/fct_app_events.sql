@@ -8,11 +8,11 @@ with source_events as (
 
     select * from {{ ref('stg_app_events') }}
     {% if is_incremental() %}
-    where event_timestamp_utc >= dateadd(
+    where ingested_at_utc >= dateadd(
         day,
         -{{ var('incremental_lookback_days', 3) }},
         (
-            select coalesce(max(event_timestamp_utc), cast('1900-01-01' as timestamp))
+            select coalesce(max(ingested_at_utc), cast('1900-01-01' as timestamp))
             from {{ this }}
         )
     )
